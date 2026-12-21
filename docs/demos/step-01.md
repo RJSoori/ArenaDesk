@@ -4,10 +4,11 @@ Time: about 6 minutes. Shows the first-run setup wizard, login and logout, role-
 
 ## Before the demo
 
-1. Start Docker Desktop.
+1. Start Docker Desktop (it runs only the PostgreSQL database).
 2. Make sure `.env` exists in the repo root (copy `.env.example`, then set `POSTGRES_PASSWORD` and `JWT_SECRET`).
-3. Open Git Bash in the repo root and run `./scripts/reset-demo.sh --empty`. Wait for `Ready: http://localhost:3000`.
-4. Open a private browser window, so there are no cookies left over from earlier runs.
+3. Terminal 1 (Git Bash, repo root): run `./scripts/reset-demo.sh --empty`. Wait for the line `Started ArenadeskApplication`.
+4. Terminal 2: run `cd frontend && npm run dev`.
+5. Open a private browser window, so there are no cookies left over from earlier runs.
 
 Demo accounts (used from part B on). The password for all of them is `Demo@1234`:
 
@@ -20,7 +21,7 @@ Demo accounts (used from part B on). The password for all of them is `Demo@1234`
 
 ## A. First run: the setup wizard
 
-1. Go to `http://localhost:3000`. The database is empty, so the app opens on "Set up your arena", Step 1 of 2.
+1. Go to `http://localhost:5173`. The database is empty, so the app opens on "Set up your arena", Step 1 of 2.
 2. Click **Next: owner account** with the form empty. "Arena name is required." appears under the field.
 3. Fill in:
    - Arena name: `Colombo Sports Arena`
@@ -37,14 +38,14 @@ Demo accounts (used from part B on). The password for all of them is `Demo@1234`
    - the sidebar: the owner can open all four screens
    - the placeholder cards, which say which step brings each feature
 10. Press F5. You stay signed in, because the httpOnly refresh cookie gives the app a new access token.
-11. Go to `http://localhost:3000/setup`. You are sent back to the dashboard. The wizard only works once.
+11. Go to `http://localhost:5173/setup`. You are sent back to the dashboard. The wizard only works once.
 12. Click **Sign out**. The login page opens.
 
 ## B. One dashboard per role
 
-1. In Git Bash, run `./scripts/reset-demo.sh`. This wipes the database and loads the demo data. Wait for `Ready`, then reload the browser.
+1. In terminal 1, press Ctrl+C to stop the backend, then run `./scripts/reset-demo.sh`. This wipes the database and loads the demo data. Wait for `Started ArenadeskApplication`, then reload the browser.
 2. Sign in as `dilani`. The **Front desk** dashboard opens, and the sidebar shows only "Front desk".
-3. In the address bar, go to `http://localhost:3000/owner`. "Not allowed" appears: "Front desk accounts can't open Owner dashboard." Click **Go to Front desk**.
+3. In the address bar, go to `http://localhost:5173/owner`. "Not allowed" appears: "Front desk accounts can't open Owner dashboard." Click **Go to Front desk**.
 4. (Optional, to show the backend enforces it too) Open DevTools, go to the Network tab and visit `/owner` again. The app doesn't even call the owner API. Then explain that `/api/dashboards/owner` returns 403 for this role, as covered by `DashboardAccessTest`.
 5. Click **Sign out**. Sign in as `kasun`. The **Pool deck** dashboard opens.
 6. Click **Sign out**. Sign in as `poolside-tv`. A full-screen poolside display opens, with the arena name, a large clock and no menus.

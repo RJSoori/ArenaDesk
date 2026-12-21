@@ -4,11 +4,14 @@ Short notes on choices that are not obvious from the code. Newest step at the bo
 
 ## Step 01: Platform foundation and login
 
+### Docker for PostgreSQL only
+The project is about the arena's problem, not about infrastructure, so the backend and frontend run directly with `./mvnw spring-boot:run` and `npm run dev`. Docker is kept for one job: running PostgreSQL 16 without installing it on Windows. Real PostgreSQL matters here, because clash prevention (Step 04) relies on exclusion constraints that an in-memory database such as H2 can't do. The backend tests use Testcontainers, which starts a throwaway PostgreSQL in Docker for each test run, so every run begins from a clean database with no manual setup.
+
 ### Spring Boot 3.5 rather than 4.x
 Spring Initializr only offers Spring Boot 4.x now, but the project stack is fixed at 3.x. So the backend is pinned to 3.5.16, the newest 3.5 release, and the build targets Java 21 (`maven.compiler.release` 21). It still builds and runs on a newer JDK, which is what my development machine has.
 
 ### Where the tokens live
-The access token is a 15-minute JWT that the React app keeps in memory only (a Zustand store), never in `localStorage`, so a script injected into the page has nothing long-lived to steal. The refresh token sits in an httpOnly cookie that JavaScript cannot read. It is scoped to `/api/auth` with `SameSite=Strict`. When the page reloads, the app calls `/api/auth/refresh` to get a new access token, which is why staff stay signed in after a reload. In development the Vite proxy serves the app and the API from one origin, and nginx does the same in Docker. That keeps the cookie same-site everywhere and means no CORS configuration was needed.
+The access token is a 15-minute JWT that the React app keeps in memory only (a Zustand store), never in `localStorage`, so a script injected into the page has nothing long-lived to steal. The refresh token sits in an httpOnly cookie that JavaScript cannot read. It is scoped to `/api/auth` with `SameSite=Strict`. When the page reloads, the app calls `/api/auth/refresh` to get a new access token, which is why staff stay signed in after a reload. In development the Vite proxy serves the app and the API from one origin, and Nginx will do the same when the app is deployed (Step 09). That keeps the cookie same-site everywhere and means no CORS configuration was needed.
 
 ### Refresh-token rotation and reuse detection
 Each refresh swaps the old token for a new one and marks the old one revoked. Only a SHA-256 hash of each token is stored, so a database leak does not hand out working sessions. If a revoked token is ever presented again, I treat it as copied: the request fails and every session for that user is revoked. One side effect is that two browser tabs refreshing at the same moment could look like reuse. The frontend avoids this by running refreshes one at a time through `navigator.locks`. Tabs share the cookie, so a tab that waits sends the already-rotated token.
