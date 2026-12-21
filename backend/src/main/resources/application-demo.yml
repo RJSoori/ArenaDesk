@@ -1,0 +1,4 @@
+# Demo profile: also runs the demo seed (only inserts when no arena exists yet).
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
