@@ -3,7 +3,7 @@
 Staff-side resource allocation and shift handover system for multi-sport arenas in Sri Lanka.
 IS 3920 final-year individual project, University of Moratuwa.
 
-The build plan and progress are in [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md), design notes are in [docs/decisions.md](docs/decisions.md), and demo scripts are in [docs/demos](docs/demos).
+Design notes are in [docs/decisions.md](docs/decisions.md), and demo scripts are in [docs/demos](docs/demos).
 
 ## Run it
 
